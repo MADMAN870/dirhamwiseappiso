@@ -1,0 +1,35 @@
+workflows:
+  ios-unsigned:
+    name: DirhamWise unsigned iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      flutter: 3.50.1
+      xcode: latest
+      cocoapods: default
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build unsigned iOS release
+        script: flutter build ios --release --no-codesign
+      - name: Package unsigned IPA
+        script: |
+          set -euo pipefail
+          rm -rf build/ipa build/DirhamWise.ipa
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/Runner.app
+          (
+            cd build/ipa
+            zip -qry ../DirhamWise.ipa Payload
+          )
+      - name: Validate IPA
+        script: |
+          set -euo pipefail
+          test -s build/DirhamWise.ipa
+          unzip -t build/DirhamWise.ipa >/dev/null
+    artifacts:
+      - build/DirhamWise.ipa
