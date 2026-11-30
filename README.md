@@ -18,10 +18,11 @@ wallet balance is `opening balance + income - expenses`.
 
 On iOS the database lives in the app's Application Support directory as
 `finance.db`. On first launch it creates the exact Java app schema
-(`transactions`, `settings`, both indexes, `version` column) and imports
-`assets/seed_transactions.json`, exported from `~/.dirhamwise/finance.db`
-(55 transactions, opening balance `3200` cents). The import only happens once
-and never overwrites an existing database.
+(`transactions`, `settings`, both indexes, `version` column) with no
+transactions and a zero opening balance. Mutations and app lifecycle changes
+write a private JSON snapshot to `dirhamwise_backup.json` in the same
+directory. Backups are never imported automatically, and
+`assets/seed_transactions.json` is no longer bundled with the app.
 
 ## Development
 
